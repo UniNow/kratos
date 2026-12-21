@@ -489,7 +489,7 @@ func (s *Strategy) HandleCallback(w http.ResponseWriter, r *http.Request) {
 	switch p := provider.(type) {
 	case OAuth2Provider:
 		t0 := time.Now()
-		token, err := s.exchangeCode(ctx, p, code, PKCEVerifier(state))
+		token, err := s.exchangeCode(ctx, p, code, append(PKCEVerifier(state), p.Config().ResourceOptions()...))
 		reqlog.AccumulateExternalLatency(ctx, time.Since(t0))
 		if err != nil {
 			s.forwardError(ctx, w, r, req, s.HandleError(ctx, w, r, req, state.ProviderId, nil, err))
@@ -938,6 +938,7 @@ func getAuthRedirectURL(ctx context.Context, provider Provider, req ider, state 
 			return "", err
 		}
 		opts = append(opts, p.AuthCodeURLOptions(req)...)
+		opts = append(opts, p.Config().ResourceOptions()...)
 		opts = append(opts, UpstreamParameters(upstreamParameters)...)
 
 		return c.AuthCodeURL(state, opts...), nil
