@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"golang.org/x/oauth2"
 
 	"github.com/ory/herodot"
 	"github.com/ory/x/urlx"
@@ -177,6 +178,21 @@ type Configuration struct {
 	// - "automatic": re-runs the Jsonnet claims mapper on every OIDC login
 	//   and updates the identity's traits and metadata automatically.
 	UpdateIdentityOnLogin string `json:"update_identity_on_login,omitempty"`
+
+	// Resource is an optional RFC 8707 resource indicator. If set, it is sent as
+	// the `resource` parameter in the authorization request and in the
+	// authorization code exchange, so the provider can issue an access token
+	// whose audience is that resource.
+	Resource string `json:"resource,omitempty"`
+}
+
+// ResourceOptions returns the RFC 8707 `resource` parameter for the
+// authorization request and the token request, or nil if none is configured.
+func (p Configuration) ResourceOptions() []oauth2.AuthCodeOption {
+	if p.Resource == "" {
+		return nil
+	}
+	return []oauth2.AuthCodeOption{oauth2.SetAuthURLParam("resource", p.Resource)}
 }
 
 func (p Configuration) Redir(public *url.URL) string {

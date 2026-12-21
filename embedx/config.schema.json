@@ -616,6 +616,13 @@
           "type": "string",
           "enum": ["never", "automatic"],
           "default": "never"
+        },
+        "resource": {
+          "title": "Resource indicator",
+          "description": "Optional RFC 8707 resource indicator. If set, it is sent as the `resource` parameter in the authorization request and in the authorization code exchange, so the provider can issue an access token whose audience is that resource. RFC 8707 expects an absolute URI; some providers accept other identifiers.",
+          "type": "string",
+          "minLength": 1,
+          "examples": ["https://api.example.com", "my-resource-server"]
         }
       },
       "additionalProperties": false,
